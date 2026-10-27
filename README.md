@@ -1,5 +1,7 @@
 # Witnessory client
 
+<!-- mcp-name: io.github.witnessory/witnessory -->
+
 [Witnessory](https://witnessory.org/) measures how far the internet has moved to post-quantum cryptography. This is
 the client: the services as Python functions, a command line, and an MCP server so an agent can use them as tools.
 Standard library only; Apache 2.0.
