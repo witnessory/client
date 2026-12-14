@@ -5,6 +5,7 @@ The Witnessory services, as functions. Standard library only; `verify` uses `cry
     r = witnessory.check("example.org")          # a signed result; r["summary"] says it in a sentence
     witnessory.headline()                        # the observatory's headline figures, by layer
     witnessory.probes()                          # the probe map: where the network measures from
+    witnessory.bitcoin()                         # Bitcoin's quantum exposure: how much shows its public key
 
 Every call sends `witnessory/<version>` as its user agent. A paid plan's key goes in `key=` or the environment
 variable WITNESSORY_KEY. Errors from the services raise WitnessoryError with the service's own code and, for limits,
@@ -22,6 +23,7 @@ from . import VERSION
 CHECK = os.environ.get("WITNESSORY_CHECK_URL", "https://check.witnessory.org")
 SITE = os.environ.get("WITNESSORY_SITE_URL", "https://witnessory.org")
 COORDINATOR = os.environ.get("WITNESSORY_COORDINATOR_URL", "https://coordinator.witnessory.org")
+API = os.environ.get("WITNESSORY_API_URL") or os.environ.get("WITNESSORY_PAY_URL") or "https://api.witnessory.org"
 UA = f"witnessory/{VERSION} (+https://witnessory.org/llms.txt)"
 TIMEOUT = 60
 
@@ -113,6 +115,13 @@ def service_status():
 def pricing():
     """What is paid, and the prices, as data."""
     return _get(f"{SITE}/pricing.json")
+
+
+def bitcoin():
+    """Bitcoin's quantum exposure today: the share of all bitcoin whose public key is already visible (by output type,
+    or revealed by an earlier spend), the last day's new exposure, long-dormant exposed coins that moved, the last 30
+    days and recent events (coins mined in 2009-2010 that moved, and others). From a full node, signed; free."""
+    return _get(f"{API}/bitcoin")
 
 
 def canonical(obj):

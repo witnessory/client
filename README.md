@@ -19,6 +19,7 @@ witnessory headline                   # the observatory's headline figures, by l
 witnessory probes                     # where the probes measure from
 witnessory status                     # whether every service is up
 witnessory pricing                    # what is paid, and the prices
+witnessory bitcoin                    # Bitcoin's quantum exposure: how much already shows its public key
 ```
 
 ## From Python

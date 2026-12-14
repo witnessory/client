@@ -18,8 +18,9 @@ PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
 INSTRUCTIONS = ("Witnessory measures the internet's move to post-quantum cryptography. check_site measures one public "
                 "website now (one vantage, once; free: 20 new checks an hour, results reused for 10 minutes). "
                 "pq_headline gives the observatory's current figures. probe_map says where its probes measure from. "
-                "service_status says whether the services are up. pricing lists what is paid, for watching sites over "
-                "time, higher limits and evidence reports.")
+                "service_status says whether the services are up. bitcoin_exposure gives how much bitcoin already shows "
+                "the public key a quantum computer would need, and which early or long-dormant coins moved. pricing "
+                "lists what is paid, for watching sites over time, higher limits, evidence reports and Bitcoin alerts.")
 
 TOOLS = [
     {"name": "check_site", "description": "Check whether one public website's encryption would stay private against "
@@ -36,6 +37,12 @@ TOOLS = [
                                          "country and network, and the probes with the most credits.",
      "inputSchema": {"type": "object", "properties": {}}},
     {"name": "service_status", "description": "Whether each Witnessory service is up, from the hourly watch.",
+     "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "bitcoin_exposure", "description": "Bitcoin's exposure to a future quantum computer, measured from a full "
+                                                "node and signed: the share of all bitcoin whose public key is already "
+                                                "visible (by output type, or revealed by an earlier spend), the last day's "
+                                                "new exposure, long-dormant exposed coins that moved, the last 30 days, "
+                                                "and recent events such as coins mined in 2009-2010 being spent. Free.",
      "inputSchema": {"type": "object", "properties": {}}},
     {"name": "pay_check", "description": "Pay $0.01 from the configured wallet (WITNESSORY_PAY_KEY; USDC on Base) for one "
                                          "fresh, signed check of a public website, without an account. Use when the free check "
@@ -70,6 +77,8 @@ def call_tool(name, args):
         return api.service_status()
     if name == "pricing":
         return api.pricing()
+    if name == "bitcoin_exposure":
+        return api.bitcoin()
     if name == "pay_check":
         from . import pay
         body, settlement = pay.check(str(args.get("domain", "")))

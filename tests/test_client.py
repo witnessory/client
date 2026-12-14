@@ -49,7 +49,8 @@ class Stub(http.server.BaseHTTPRequestHandler):
                  "/view.json": {"params": {"as_of_utc": "2026-10-20T07:00:00Z"}, "published": {"probes": 4, "networks": 4},
                                 "view_sha256": "ab" * 32, "layers": {"keys": {"headline": {"pq_negotiation_rate": {"median": 0.55}}}, "ssh": {"probes": []}}},
                  "/probes.json": {"probes": 1, "countries": 1, "networks": 1, "by_country": {"XA": 1}}, "/status.json": {"all_ok": True, "services": []},
-                 "/pricing.json": {"products": [{"id": "api-developer", "price_month_usd": 19}]}, "/llms.txt": "# Witnessory\n"}
+                 "/pricing.json": {"products": [{"id": "api-developer", "price_month_usd": 19}]}, "/llms.txt": "# Witnessory\n",
+                 "/bitcoin": {"now": {"exposed_total_share": 0.3539}, "last_30_days": [], "recent_events": []}}
         if self.path in table:
             body = table[self.path]
             if isinstance(body, str):
@@ -135,6 +136,7 @@ class Client(unittest.TestCase):
         self.assertEqual(api.pricing()["products"][0]["id"], "api-developer")
         self.assertTrue(api.service_status()["all_ok"])
         self.assertTrue(api.badge_url("a.example").endswith("/badge/a.example.svg"))
+        self.assertEqual(api.bitcoin()["now"]["exposed_total_share"], 0.3539)
 
     @unittest.skipUnless(PEMS, "cryptography not installed")
     def test_verify(self):
@@ -174,6 +176,7 @@ class Client(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
         self.assertIn("try again in 7 s", r.stderr)
         self.assertEqual(json.loads(self.run_cli("pricing").stdout)["products"][0]["price_month_usd"], 19)
+        self.assertEqual(json.loads(self.run_cli("bitcoin").stdout)["now"]["exposed_total_share"], 0.3539)
 
     def test_mcp_server(self):
         lines = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}},
@@ -193,6 +196,7 @@ class Client(unittest.TestCase):
         self.assertEqual(by_id[1]["result"]["serverInfo"]["name"], "witnessory")
         self.assertEqual([t["name"] for t in by_id[2]["result"]["tools"]][:2], ["check_site", "pq_headline"])
         self.assertIn("pay_check", [t["name"] for t in by_id[2]["result"]["tools"]])
+        self.assertIn("bitcoin_exposure", [t["name"] for t in by_id[2]["result"]["tools"]])
         called = json.loads(by_id[3]["result"]["content"][0]["text"])
         self.assertEqual((called["level"], called["summary"], by_id[3]["result"]["isError"]), ("ready", "site.example: ready", False))
         limited = json.loads(by_id[4]["result"]["content"][0]["text"])

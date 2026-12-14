@@ -32,7 +32,7 @@ def main(argv=None):
     c.add_argument("--json", action="store_true", help="the whole signed result, not the summary")
     v = sub.add_parser("verify", help="check a saved result's signatures")
     v.add_argument("file")
-    for name in ("headline", "probes", "status", "pricing", "mcp"):
+    for name in ("headline", "probes", "status", "pricing", "bitcoin", "mcp"):
         sub.add_parser(name)
     pp = sub.add_parser("pay", help="pay per request from your own wallet (x402)")
     pp.add_argument("what", choices=["address", "check", "key"])
@@ -62,6 +62,8 @@ def main(argv=None):
             out({"services": api.service_status(), "checker": api.status()})
         elif a.cmd == "pricing":
             out(api.pricing())
+        elif a.cmd == "bitcoin":
+            out(api.bitcoin())
         elif a.cmd == "mcp":
             from . import mcp
             mcp.serve()
